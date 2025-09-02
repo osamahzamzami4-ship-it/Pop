@@ -3,115 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لعبة الأحرف الهجائية العربية</title>
+    <title>لعبة الأحرف الهجائية العربية المتطورة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --warning: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
         body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f0f8ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
             margin: 0;
             padding: 20px;
-            text-align: center;
+            min-height: 100vh;
+            color: var(--light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         
         .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
         }
         
         h1 {
-            color: #2c3e50;
-            margin-bottom: 30px;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .info-box {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 1rem;
+            color: #bbb;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .timer {
+            color: var(--warning);
+        }
+        
+        .level-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .game-area {
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .target-letter {
+            font-size: 180px;
+            color: white;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.6);
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .target-letter.zoom {
+            transform: scale(1.2);
+        }
+        
+        .instructions {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ddd;
         }
         
         .alphabet-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 30px;
         }
         
         .letter {
-            background-color: #3498db;
+            background: linear-gradient(145deg, #3498db, #2980b9);
             color: white;
-            font-size: 24px;
-            padding: 15px;
-            border-radius: 5px;
+            font-size: 28px;
+            font-weight: bold;
+            padding: 20px 0;
+            border-radius: 10px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         
         .letter:hover {
-            background-color: #2980b9;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
         }
         
-        .game-area {
-            margin: 20px 0;
+        .letter.correct {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            transform: scale(0.95);
         }
         
-        .target-letter {
-            font-size: 120px;
-            color: #e74c3c;
-            margin: 20px 0;
-        }
-        
-        .score {
-            font-size: 24px;
-            margin: 20px 0;
-            color: #27ae60;
+        .letter.wrong {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            animation: shake 0.5s ease;
         }
         
         .message {
-            font-size: 24px;
+            font-size: 26px;
             margin: 20px 0;
             height: 40px;
+            font-weight: bold;
+            transition: all 0.3s ease;
         }
         
         .success {
-            color: #27ae60;
+            color: var(--secondary);
+            animation: bounce 0.5s ease;
         }
         
         .error {
-            color: #e74c3c;
+            color: var(--accent);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
         }
         
         button {
-            background-color: #2ecc71;
+            background: linear-gradient(145deg, var(--secondary), #27ae60);
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 25px;
             font-size: 18px;
-            border-radius: 5px;
+            border-radius: 50px;
             cursor: pointer;
-            margin: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
         
         button:hover {
-            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        button.secondary {
+            background: linear-gradient(145deg, #e67e22, #d35400);
+        }
+        
+        .level-selection {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .level-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .level-btn.active {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .alphabet-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .target-letter {
+                font-size: 120px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .alphabet-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .target-letter {
+                font-size: 100px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            opacity: 0.8;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>لعبة الأحرف الهجائية العربية</h1>
+        <header>
+            <h1><i class="fas fa-language"></i> لعبة الأحرف الهجائية العربية</h1>
+            <div class="level-badge">المستوى: <span id="level">سهل</span></div>
+        </header>
         
-        <div class="score">النقاط: <span id="score">0</span></div>
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">النقاط</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">الوقت</div>
+                <div class="info-value timer" id="timer">60</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">الأحرف المتبقية</div>
+                <div class="info-value" id="remaining">28</div>
+            </div>
+        </div>
+        
+        <div class="level-selection">
+            <div class="level-btn active" data-level="easy">سهل</div>
+            <div class="level-btn" data-level="medium">متوسط</div>
+            <div class="level-btn" data-level="hard">صعب</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
         
         <div class="game-area">
-            <div class="message" id="message"></div>
+            <div class="message" id="message">لنبدأ اللعبة!</div>
             <div class="target-letter" id="target-letter">أ</div>
-            <p>اختر الحرف الذي تراه من القائمة أدناه</p>
+            <p class="instructions">اختر الحرف الذي تراه من القائمة أدناه</p>
         </div>
         
         <div class="alphabet-grid" id="alphabet-grid">
             <!-- سيتم إضافة الأحرف هنا عبر JavaScript -->
         </div>
         
-        <button id="restart-button">إعادة البدء</button>
+        <div class="controls">
+            <button id="start-button"><i class="fas fa-play"></i> بدء اللعبة</button>
+            <button id="restart-button" class="secondary"><i class="fas fa-redo"></i> إعادة البدء</button>
+        </div>
     </div>
+
+    <div class="celebration" id="celebration"></div>
 
     <script>
         // قائمة الأحرف الهجائية العربية
@@ -122,22 +371,46 @@
             'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'
         ];
         
+        // إعدادات المستويات
+        const levels = {
+            easy: { time: 60, speed: 1500 },
+            medium: { time: 45, speed: 1000 },
+            hard: { time: 30, speed: 800 }
+        };
+        
         let score = 0;
         let currentLetter = '';
+        let remainingLetters = [...arabicAlphabet];
+        let gameActive = false;
+        let timer;
+        let currentLevel = 'easy';
+        let timeLeft = levels[currentLevel].time;
         
         // عناصر DOM
         const alphabetGrid = document.getElementById('alphabet-grid');
         const targetLetterElement = document.getElementById('target-letter');
         const scoreElement = document.getElementById('score');
         const messageElement = document.getElementById('message');
+        const timerElement = document.getElementById('timer');
+        const remainingElement = document.getElementById('remaining');
+        const startButton = document.getElementById('start-button');
         const restartButton = document.getElementById('restart-button');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const levelText = document.getElementById('level');
+        const progressBar = document.getElementById('progress');
+        const celebration = document.getElementById('celebration');
         
         // تهيئة اللعبة
         function initGame() {
             score = 0;
             scoreElement.textContent = score;
-            messageElement.textContent = '';
+            messageElement.textContent = 'لنبدأ اللعبة!';
             messageElement.className = 'message';
+            timeLeft = levels[currentLevel].time;
+            timerElement.textContent = timeLeft;
+            remainingLetters = [...arabicAlphabet];
+            remainingElement.textContent = remainingLetters.length;
+            progressBar.style.width = '0%';
             
             // إنشاء شبكة الأحرف
             alphabetGrid.innerHTML = '';
@@ -150,7 +423,7 @@
                 const letterElement = document.createElement('div');
                 letterElement.className = 'letter';
                 letterElement.textContent = letter;
-                letterElement.addEventListener('click', () => checkLetter(letter));
+                letterElement.addEventListener('click', () => checkLetter(letter, letterElement));
                 alphabetGrid.appendChild(letterElement);
             });
             
@@ -158,15 +431,79 @@
             selectRandomLetter();
         }
         
+        // بدء اللعبة
+        function startGame() {
+            if (gameActive) return;
+            
+            gameActive = true;
+            startButton.disabled = true;
+            timeLeft = levels[currentLevel].time;
+            timerElement.textContent = timeLeft;
+            initGame();
+            
+            // بدء المؤقت
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                // تحديث شريط التقدم
+                const progress = ((levels[currentLevel].time - timeLeft) / levels[currentLevel].time) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+                
+                // تغيير لون المؤقت عندما يكون الوقت قليلاً
+                if (timeLeft <= 10) {
+                    timerElement.style.color = '#e74c3c';
+                    timerElement.classList.add('pulse');
+                } else {
+                    timerElement.style.color = '#f39c12';
+                    timerElement.classList.remove('pulse');
+                }
+            }, 1000);
+        }
+        
+        // إنهاء اللعبة
+        function endGame() {
+            gameActive = false;
+            clearInterval(timer);
+            startButton.disabled = false;
+            
+            messageElement.textContent = `انتهى الوقت! نقاطك النهائية: ${score}`;
+            messageElement.className = 'message';
+            
+            // عرض تأثير التكريم إذا كانت النقاط عالية
+            if (score >= 20) {
+                showCelebration();
+            }
+        }
+        
         // اختيار حرف عشوائي
         function selectRandomLetter() {
-            const randomIndex = Math.floor(Math.random() * arabicAlphabet.length);
-            currentLetter = arabicAlphabet[randomIndex];
+            if (remainingLetters.length === 0) {
+                messageElement.textContent = 'ممتاز! لقد أكملت جميع الأحرف!';
+                endGame();
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * remainingLetters.length);
+            currentLetter = remainingLetters[randomIndex];
             targetLetterElement.textContent = currentLetter;
+            
+            // تأثير عند تغيير الحرف
+            targetLetterElement.classList.add('zoom');
+            setTimeout(() => {
+                targetLetterElement.classList.remove('zoom');
+            }, 300);
         }
         
         // التحقق من الحرف المختار
-        function checkLetter(selectedLetter) {
+        function checkLetter(selectedLetter, element) {
+            if (!gameActive) return;
+            
             if (selectedLetter === currentLetter) {
                 // الإجابة صحيحة
                 score++;
@@ -174,17 +511,139 @@
                 messageElement.textContent = 'أحسنت!';
                 messageElement.className = 'message success';
                 
+                // تأثير على الحرف الصحيح
+                element.classList.add('correct');
+                
+                // إزالة الحرف من القائمة
+                const index = remainingLetters.indexOf(currentLetter);
+                if (index > -1) {
+                    remainingLetters.splice(index, 1);
+                }
+                remainingElement.textContent = remainingLetters.length;
+                
                 // اختيار حرف جديد بعد فترة قصيرة
-                setTimeout(selectRandomLetter, 1000);
+                setTimeout(selectRandomLetter, 500);
+                
+                // تشغيل صوت النجاح
+                playSuccessSound();
             } else {
                 // الإجابة خاطئة
                 messageElement.textContent = 'حاول مرة أخرى';
                 messageElement.className = 'message error';
+                
+                // تأثير على الحرف الخاطئ
+                element.classList.add('wrong');
+                setTimeout(() => {
+                    element.classList.remove('wrong');
+                }, 500);
+                
+                // تشغيل صوت الخطأ
+                playErrorSound();
             }
         }
         
-        // إعادة بدء اللعبة
-        restartButton.addEventListener('click', initGame);
+        // تشغيل صوت النجاح
+        function playSuccessSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 523.25; // C5
+            gainNode.gain.value = 0.3;
+            
+            oscillator.start();
+            
+            // تغيير التردد خلال الوقت
+            oscillator.frequency.exponentialRampToValueAtTime(1046.5, context.currentTime + 0.2); // C6
+            
+            // إيقاف الصوت بعد فترة
+            oscillator.stop(context.currentTime + 0.3);
+        }
+        
+        // تشغيل صوت الخطأ
+        function playErrorSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.value = 220; // A3
+            gainNode.gain.value = 0.3;
+            
+            oscillator.start();
+            
+            // تغيير التردد خلال الوقت
+            oscillator.frequency.exponentialRampToValueAtTime(110, context.currentTime + 0.3); // A2
+            
+            // إيقاف الصوت بعد فترة
+            oscillator.stop(context.currentTime + 0.4);
+        }
+        
+        // عرض تأثير التكريم
+        function showCelebration() {
+            celebration.style.display = 'block';
+            celebration.innerHTML = '';
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.backgroundColor = [
+                    '#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6'
+                ][Math.floor(Math.random() * 5)];
+                
+                celebration.appendChild(confetti);
+            }
+            
+            setTimeout(() => {
+                celebration.style.display = 'none';
+            }, 3000);
+        }
+        
+        // تغيير مستوى الصعوبة
+        function setLevel(level) {
+            currentLevel = level;
+            levelText.textContent = 
+                level === 'easy' ? 'سهل' : 
+                level === 'medium' ? 'متوسط' : 'صعب';
+            
+            // تحديث الأزرار النشطة
+            levelButtons.forEach(btn => {
+                if (btn.dataset.level === level) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // إعادة تعيين اللعبة إذا كانت نشطة
+            if (gameActive) {
+                endGame();
+                initGame();
+                startGame();
+            }
+        }
+        
+        // إعداد مستمعي الأحداث
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', () => {
+            endGame();
+            initGame();
+        });
+        
+        levelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setLevel(btn.dataset.level);
+            });
+        });
         
         // بدء اللعبة عند تحميل الصفحة
         window.addEventListener('load', initGame);
